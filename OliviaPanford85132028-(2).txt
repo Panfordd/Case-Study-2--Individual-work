@@ -1,0 +1,180 @@
+Q 7.24
+
+MariaDB [(none)]> create database projects;
+Query OK, 1 row affected (0.061 sec)
+
+MariaDB [(none)]> use projects;
+Database changed
+MariaDB [projects]> create table Department(deptNo varchar(5) primary key,deptName varchar(20),mgrEmpNo varchar(5));
+Query OK, 0 rows affected (0.108 sec)
+
+MariaDB [projects]> create table Employee(empNo varchar(5) primary key,fName varchar(20),lName varchar(20), adress varchar(20),DOB date, sex varchar(1) CHECK(sex IN('M', 'F')), position varchar (20) CHECK(position IN('Manager','Team Leader', 'Analyst', 'Software Developer')), DeptNo varchar(5));
+Query OK, 0 rows affected (0.030 sec)
+
+MariaDB [projects]> ALTER table Employee Add Foreign key(deptNo) references Department(deptNo);
+Query OK, 0 rows affected (0.118 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> ALTER table Department Add Foreign key(mgrEmpNo) references Employee(EmpNo);
+Query OK, 0 rows affected (0.027 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> create table Project(projNo varchar(5) primary key,projName varchar(20), deptNo varchar(5), foreign key(deptNo) references Department(deptNo));
+Query OK, 0 rows affected (0.073 sec)
+
+
+MariaDB [projects]> create table WorksOn(empNo varchar(5), projNo varchar(5), dateWorked date, primary key(empNo, projNo, dateWorked),hoursWorked int CHECK(hoursWorked BETWEEN 0 and 40));
+Query OK, 0 rows affected (0.066 sec)
+
+
+
+
+Q 7.25
+
+MariaDB [projects]> CREATE VIEW FemaleManagedProjects AS SELECT p.projNo,p.projName,p.deptNo FROM Project p join Department d ON p.deptNo =d.deptNo join Employee e ON d.mgrEmpNo=e.empNo WHERE e.sex='F' ORDER BY p.projNo;
+Query OK, 0 rows affected (0.072 sec)
+
+Q 7.26
+
+MariaDB [projects]> create View NewView As Select e.empNo, e.fName, e.lName, p.projName, w.hoursWorked from Employee e INNER JOIN Project p ON e.deptNo=p.deptNo INNER JOIN WorksOn w ON e.empNo=w.empNo;
+Query OK, 0 rows affected (0.012 sec)
+
+Q 7.27
+
+MariaDB [projects]> Create view EmpProject(empNo,projNo,totalHours)As Select w.empNo,w.projNo,SUM(hoursWorked) From Employee e,project p,worksOn w Where e.empNo=w.empNo AND p.projNo=w.projNo Group By w.empNo,w.projNo;
+Query OK, 0 rows affected (0.116 sec)
+
+
+MariaDB [projects]> set foreign_key_checks =0;
+Query OK, 0 rows affected (0.002 sec)
+
+MariaDB [projects]> INSERT INTO Department (deptNo, deptName, mgrEmpNo) VALUES
+    ->     ('D1','IT','E1'),
+    ->     ('D2','Planning','E2'),
+    ->     ('D3','Finance','E3'),
+    ->     ('D4','Marketing','E4'),
+    ->     ('D5','HR','E5'),
+    ->     ('D6','Sales','E6');
+Query OK, 6 rows affected (0.035 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> INSERT INTO Employee (empNo, fName, lName, adress, DOB, sex, position, deptNo) VALUES
+    ->     ('E1','John','Smith','12 Oak St, Accra','1980-03-15','M','Manager','D1'),
+    ->     ('E2','Mary','Jones','5 Park Rd, Accra','1982-07-22','F','Manager','D2'),
+    ->     ('E3','David','Brown','88 Hill Ave, Tema','1979-11-30','M','Manager','D3'),
+    ->     ('E4','Sarah','White','3 Lake View, Accra','1985-01-09','F','Manager','D4'),
+    ->     ('E5','James','Green','21 Main St, Kumasi','1978-05-18','M','Manager','D5'),
+    ->     ('E6','Linda','Black','9 River Rd, Accra','1983-09-25','F','Manager','D6'),
+    ->     ('E7','Peter','Hall','14 Elm St, Tema','1990-02-14','M','Team Leader','D1'),
+    ->     ('E8','Anna','King','7 Rose Ln, Accra','1992-06-03','F','Analyst','D2'),
+    ->     ('E9','Mike','Scott','30 Pine St, Kumasi','1988-12-12','M','Software Developer','D3'),
+    ->     ('E10','Grace','Adams','2 Bay St, Accra','1991-08-19','F','Software Developer','D1');
+Query OK, 10 rows affected (0.009 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+
+
+MariaDB [projects]> INSERT INTO Project (projNo, projName, deptNo) VALUES
+    ->     ('SCCS','Salary System','D1'),
+    ->     ('IMPL','Implementation','D1'),
+    ->     ('PMS','Payroll System','D3'),
+    ->     ('ADCP','Ad Campaign','D4'),
+    ->     ('TRN','Staff Training','D5'),
+    ->     ('SURV','Market Survey','D2'),
+    ->     ('SALE','Sales Drive','D6'),
+    ->     ('MIGR','Data Migration','D1'),
+    ->     ('AUDT','Cost Audit','D3'),
+    ->     ('BRND','Brand Launch','D4');
+Query OK, 10 rows affected (0.028 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+
+
+MariaDB [projects]> INSERT INTO WorksOn (empNo, projNo, dateWorked, hoursWorked) VALUES
+    ->     ('E1','SCCS','2024-01-10',8),
+    ->     ('E1','IMPL','2024-01-11',6),
+    ->     ('E1','MIGR','2024-01-12',7),
+    ->     ('E7','SCCS','2024-01-10',6),
+    ->     ('E10','SCCS','2024-01-11',7),
+    ->     ('E3','PMS','2024-01-12',8),
+    ->     ('E9','PMS','2024-01-12',5),
+    ->     ('E4','ADCP','2024-01-15',9),
+    ->     ('E2','SURV','2024-01-16',4),
+    ->     ('E8','SURV','2024-01-16',7),
+    ->     ('E5','TRN','2024-01-18',10),
+    ->     ('E6','SALE','2024-01-19',6);
+Query OK, 12 rows affected (0.062 sec)
+Records: 12  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> SET FOREIGN_KEY_CHECKS = 1;
+Query OK, 0 rows affected (0.000 sec)
+
+
+
+(A) 
+MariaDB [projects]> select * from empProject;
++-------+--------+------------+
+| empNo | projNo | totalHours |
++-------+--------+------------+
+| E1    | IMPL   |          6 |
+| E1    | MIGR   |          7 |
+| E1    | SCCS   |          8 |
+| E10   | SCCS   |          7 |
+| E2    | SURV   |          4 |
+| E3    | PMS    |          8 |
+| E4    | ADCP   |          9 |
+| E5    | TRN    |         10 |
+| E6    | SALE   |          6 |
+| E7    | SCCS   |          6 |
+| E8    | SURV   |          7 |
+| E9    | PMS    |          5 |
++-------+--------+------------+
+12 rows in set (0.002 sec)
+
+
+(B)
+MariaDB [projects]> select projNo from empProject where projNo='SCCS';
++--------+
+| projNo |
++--------+
+| SCCS   |
+| SCCS   |
+| SCCS   |
++--------+
+3 rows in set (0.002 sec)
+
+(C)
+MariaDB [projects]> Select Count(projNo) from empProject where empNo='E1';
++---------------+
+| Count(projNo) |
++---------------+
+|             3 |
++---------------+
+1 row in set (0.002 sec)
+
+
+(D)
+MariaDB [projects]> select empNo,totalHours from EmpProject group by empNo;
++-------+------------+
+| empNo | totalHours |
++-------+------------+
+| E1    |          6 |
+| E10   |          7 |
+| E2    |          4 |
+| E3    |          8 |
+| E4    |          9 |
+| E5    |         10 |
+| E6    |          6 |
+| E7    |          6 |
+| E8    |          7 |
+| E9    |          5 |
++-------+------------+
+10 rows in set (0.004 sec)
+
+
+
+
+
+Q 7.28
+
+A materialized view stores the result of the query physically and must be updated whenever the Part table changes. On insertion, a part is added to the view if its partCost is greater than 1000. On updates, a part is added if its cost increases above 1000 and removed if its cost falls below 1000, provided no other record for that part still satisfies the condition. On deletion, a part is removed only if no remaining record has a cost above 1000. The view can be maintained without accessing the base table for inserts and updates where the change clearly determines the outcome. However, when deleting a qualifying row or reducing a qualifying cost below 1000, the base table must be checked to determine whether another contract still qualifies the same part for inclusion in the view.
